@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>দোকানে অ্যাপ</title>
+<style>
+:root{--primary:#14532d;--accent:#16a34a;--bg:#f3f6f4;--card:#fff;--text:#17231b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--primary);color:white;padding:18px 16px;display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:22px;margin:0}header small{opacity:.85}
+main{max-width:1000px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 14px;background:#e2e8e3;color:#173321;font-weight:650;cursor:pointer;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--primary);color:#fff}
+.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:var(--card);border-radius:15px;padding:16px;box-shadow:0 2px 10px #1733210c;margin-bottom:12px}
+h2{font-size:20px;margin:0 0 14px}h3{margin:0 0 8px;font-size:16px}
+.metric{font-size:25px;font-weight:800;color:var(--primary)}
+label{display:block;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5ce;border-radius:9px;font:inherit;background:white}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+button{font:inherit}.muted{color:#65736a;font-size:13px}.item{border-top:1px solid #e5ebe6;padding:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item button{padding:6px 10px}.pill{background:#dcfce7;color:#166534;border-radius:99px;padding:3px 8px;font-size:12px}
+.invoice{border:1px dashed #9ca3af;padding:18px;background:white;color:#111;min-height:220px}
+.invoice h3{font-size:22px}.invoice table{width:100%;border-collapse:collapse;margin-top:12px}.invoice td{border-bottom:1px solid #ddd;padding:8px}
+.invoice-designs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media(min-width:700px){main{padding:22px}nav{flex-wrap:wrap}}
+@media print{header,nav,.no-print{display:none!important}body{background:white}.panel{display:none!important}#invoice.panel.active{display:block!important}.invoice{border:0}}
+</style>
+</head>
+<body>
+<header><div><h1>দোকানে অ্যাপ</h1><small>আপনার দোকানের হিসাব, ইনভয়েস ও বাকি</small></div><span>🧾</span></header>
+<main>
+<nav class="no-print">
+<button class="active" data-tab="home">হোম</button><button data-tab="calculator">টাকা গণনা</button>
+<button data-tab="invoice">A4 ইনভয়েস</button><button data-tab="cashbox">ক্যাশবক্স</button>
+<button data-tab="due">বাকি আদায়</button><button data-tab="bills">বিল পে</button><button data-tab="settings">সেটিংস</button>
+</nav>
+
+<section id="home" class="panel active">
+<div class="grid">
+<div class="card"><h3>আজকের বিক্রি</h3><div class="metric" id="salesTotal">৳০</div></div>
+<div class="card"><h3>ক্যাশবক্স এন্ট্রি</h3><div class="metric" id="entryCount">০</div></div>
+<div class="card"><h3>বাকি আদায়যোগ্য</h3><div class="metric" id="dueTotal">৳০</div></div>
+</div>
+<div class="card"><h2>দ্রুত কাজ</h2><div class="row">
+<button class="btn primary" onclick="showTab('calculator')">টাকা গণনা</button>
+<button class="btn" onclick="showTab('invoice')">ইনভয়েস তৈরি</button>
+<button class="btn" onclick="showTab('cashbox')">ক্যাশ এন্ট্রি</button>
+</div></div>
+<div class="card"><h3>নোট</h3><p class="muted">এটি একটি প্রাথমিক অফলাইন প্রোটোটাইপ। ডেটা এই ডিভাইসের ব্রাউজারে সংরক্ষিত হয়।</p></div>
+</section>
+
+<section id="calculator" class="panel">
+<div class="card"><h2>টাকা গণনা</h2><p class="muted">নোটের সংখ্যা লিখুন—মোট টাকা স্বয়ংক্রিয়ভাবে হিসাব হবে।</p>
+<div class="grid" id="notes"></div><hr><h3>সর্বমোট</h3><div class="metric" id="grandTotal">৳০</div>
+</div>
+</section>
+
+<section id="invoice" class="panel">
+<div class="card no-print"><h2>A4 ইনভয়েস তৈরি</h2>
+<div class="row"><div><label>দোকানের নাম</label><input id="shopName" value="আমার দোকান"></div><div><label>কাস্টমারের নাম</label><input id="customer" placeholder="কাস্টমারের নাম"></div></div>
+<div class="row"><div><label>লোগো (ঐচ্ছিক)</label><input id="logo" type="file" accept="image/*"></div><div><label>রং</label><input id="invoiceColor" type="color" value="#14532d"></div></div>
+<div class="invoice-designs"><button class="btn" onclick="setDesign(0)">ডিজাইন ১</button><button class="btn" onclick="setDesign(1)">ডিজাইন ২</button><button class="btn" onclick="setDesign(2)">ডিজাইন ৩</button><button class="btn" onclick="setDesign(3)">ডিজাইন ৪</button></div>
+<div class="row"><div><label>পণ্যের নাম</label><input id="product" placeholder="পণ্যের নাম"></div><div><label>পরিমাণ</label><input id="qty" type="number" min="1" value="1"></div><div><label>দাম</label><input id="price" type="number" min="0" value="0"></div></div>
+<button class="btn primary" onclick="addInvoiceItem()">পণ্য যোগ করুন</button>
+<button class="btn" onclick="window.print()">প্রিন্ট / PDF</button>
+</div>
+<div class="invoice" id="invoicePaper"><div id="logoPreview"></div><h3 id="printShop">আমার দোকান</h3><p>ইনভয়েস | তারিখ: <span id="invDate"></span></p><p>কাস্টমার: <span id="printCustomer">—</span></p><table><tbody id="invoiceRows"><tr><td>পণ্য</td><td>পরিমাণ</td><td>দাম</td><td>মোট</td></tr></tbody></table><h3 style="text-align:right">সর্বমোট: <span id="invoiceTotal">৳০</span></h3></div>
+</section>
+
+<section id="cashbox" class="panel">
+<div class="card"><h2>ক্যাশবক্স এন্ট্রি</h2><div class="row"><div><label>বিবরণ</label><input id="entryDesc" placeholder="যেমন: পণ্য বিক্রি"></div><div><label>টাকার পরিমাণ</label><input id="entryAmount" type="number" min="0" placeholder="৳"></div></div>
+<label>ধরন</label><select id="entryType"><option value="in">জমা</option><option value="out">খরচ</option></select>
+<button class="btn primary" onclick="saveEntry()">এন্ট্রি সংরক্ষণ</button><input type="hidden" id="editIndex" value="-1"></div>
+<div class="card"><h3>লেনদেনের তালিকা</h3><div id="entries"></div></div>
+</section>
+
+<section id="due" class="panel">
+<div class="card"><h2>বাকি আদায় লিংক</h2><p class="muted">কাস্টমারের বাকি রেকর্ড তৈরি করে শেয়ারযোগ্য পেমেন্ট অনুরোধের নমুনা লিংক বানান। প্রকৃত অনলাইন পেমেন্টের জন্য পেমেন্ট গেটওয়ে সংযুক্ত করতে হবে।</p>
+<label>কাস্টমারের নাম</label><input id="dueName" placeholder="নাম">
+<label>মোবাইল নম্বর</label><input id="duePhone" placeholder="01XXXXXXXXX">
+<label>বাকি টাকা</label><input id="dueAmount" type="number" min="1" placeholder="৳">
+<button class="btn primary" onclick="createDue()">বাকি রেকর্ড তৈরি</button><div id="dueList"></div></div>
+</section>
+
+<section id="bills" class="panel">
+<div class="card"><h2>বিল পে</h2><p class="muted">ক্যাটাগরি নির্বাচন করুন। এখানে শুধু ক্যাটাগরি তালিকা ও ডেমো স্ক্রিন রয়েছে—বাস্তব বিল পেমেন্ট চালু করতে অনুমোদিত পেমেন্ট/বিলার API লাগবে।</p>
+<div class="grid" id="billCategories"></div></div>
+</section>
+
+<section id="settings" class="panel">
+<div class="card"><h2>সেটিংস</h2>
+<label>পেমেন্ট ভয়েস ঘোষণা</label><select id="voiceSetting"><option value="on">চালু</option><option value="off">বন্ধ</option></select>
+<button class="btn primary" onclick="saveSettings()">সেটিংস সংরক্ষণ</button>
+<p class="muted">এই HTML নমুনায় ভয়েস শুধু পরীক্ষামূলকভাবে চালু/বন্ধ করা যায়। পেমেন্ট লিংকে টাকা এলে স্বয়ংক্রিয় ঘোষণা পেতে সার্ভার ওয়েবহুক ও Android নোটিফিকেশন/ভয়েস সার্ভিস প্রয়োজন।</p>
+<hr><h3>নিরাপত্তা</h3><p class="muted">প্রকৃত লগইন, রিচার্জ/বিল পে-তে লোকেশন যাচাই, VPN ও ভুয়া লোকেশন শনাক্তকরণ HTML দিয়ে নির্ভরযোগ্যভাবে করা যায় না। এগুলো Android অ্যাপ ও সার্ভার-সাইড যাচাই দিয়ে তৈরি করতে হবে।</p>
+</div></section>
+</main>
+<script>
+const money=n=>'৳'+Number(n||0).toLocaleString('bn-BD');
+function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+const denominations=[1000,500,200,100,50,20,10,5,2,1];
+document.getElementById('notes').innerHTML=denominations.map(n=>`<div><label>৳${n.toLocaleString('bn-BD')} নোট/কয়েন</label><input type="number" min="0" value="0" data-note="${n}"></div>`).join('');
+document.querySelectorAll('[data-note]').forEach(i=>i.oninput=calcMoney);
+function calcMoney(){let t=0;document.querySelectorAll('[data-note]').forEach(i=>t+=Number(i.value||0)*Number(i.dataset.note));document.getElementById('grandTotal').textContent=money(t)}
+let entries=JSON.parse(localStorage.getItem('shop_entries')||'[]'),dues=JSON.parse(localStorage.getItem('shop_dues')||'[]'),invItems=[];
+function persist(){localStorage.setItem('shop_entries',JSON.stringify(entries));localStorage.setItem('shop_dues',JSON.stringify(dues));render()}
+function saveEntry(){let d=document.getElementById('entryDesc').value.trim(),a=Number(document.getElementById('entryAmount').value),type=document.getElementById('entryType').value,idx=Number(document.getElementById('editIndex').value);if(!d||a<=0)return alert('বিবরণ ও সঠিক টাকা লিখুন');let obj={d,a,type};if(idx>=0)entries[idx]=obj;else entries.unshift(obj);document.getElementById('entryDesc').value='';document.getElementById('entryAmount').value='';document.getElementById('editIndex').value=-1;persist()}
+function editEntry(i){let e=entries[i];document.getElementById('entryDesc').value=e.d;document.getElementById('entryAmount').value=e.a;document.getElementById('entryType').value=e.type;document.getElementById('editIndex').value=i;showTab('cashbox')}
+function deleteEntry(i){if(confirm('এন্ট্রিটি মুছবেন?')){entries.splice(i,1);persist()}}
+function createDue(){let n=dueName.value.trim(),p=duePhone.value.trim(),a=Number(dueAmount.value);if(!n||a<=0)return alert('নাম ও টাকার পরিমাণ দিন');dues.unshift({n,p,a});dueName.value=duePhone.value=dueAmount.value='';persist()}
+function addInvoiceItem(){let p=product.value.trim(),q=Number(qty.value),a=Number(price.value);if(!p||q<1||a<0)return alert('পণ্যের তথ্য দিন');invItems.push({p,q,a});renderInvoice();product.value='';}
+function renderInvoice(){invoiceRows.innerHTML='<tr><td>পণ্য</td><td>পরিমাণ</td><td>দাম</td><td>মোট</td></tr>'+invItems.map(x=>`<tr><td>${escapeHtml(x.p)}</td><td>${x.q}</td><td>${money(x.a)}</td><td>${money(x.q*x.a)}</td></tr>`).join('');invoiceTotal.textContent=money(invItems.reduce((s,x)=>s+x.q*x.a,0));}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setDesign(n){let styles=['solid','double','minimal','bold'];invoicePaper.style.border=n===1?'4px double '+invoiceColor.value:n===2?'1px solid #ddd':'2px solid '+invoiceColor.value;invoicePaper.style.borderTop=n===3?'10px solid '+invoiceColor.value:'';invoicePaper.style.borderRadius=n===2?'0':'6px'}
+invoiceColor.oninput=()=>{document.getElementById('printShop').style.color=invoiceColor.value};
+shopName.oninput=()=>printShop.textContent=shopName.value;customer.oninput=()=>printCustomer.textContent=customer.value||'—';
+invDate.textContent=new Date().toLocaleDateString('bn-BD');
+logo.onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>logoPreview.innerHTML='<img alt="দোকানের লোগো" style="max-width:100px;max-height:70px" src="'+r.result+'">';r.readAsDataURL(f)};
+function saveSettings(){localStorage.setItem('voice_setting',voiceSetting.value);alert('সেটিংস সংরক্ষিত হয়েছে')}
+function render(){entries.innerHTML=entries.map((e,i)=>`<div class="item"><span>${escapeHtml(e.d)} <span class="pill">${e.type==='in'?'জমা':'খরচ'}</span><br><b>${money(e.a)}</b></span><span><button onclick="editEntry(${i})">সম্পাদনা</button> <button onclick="deleteEntry(${i})">মুছুন</button></span></div>`).join('')||'<p class="muted">এখনো কোনো এন্ট্রি নেই।</p>';
+dueList.innerHTML=dues.map((d,i)=>`<div class="item"><span><b>${escapeHtml(d.n)}</b><br>${d.p||''} · ${money(d.a)}</span><button onclick="shareDue(${i})">লিংক শেয়ার</button></div>`).join('');
+let balance=entries.reduce((s,e)=>s+(e.type==='in'?e.a:-e.a),0);salesTotal.textContent=money(entries.filter(e=>e.type==='in').reduce((s,e)=>s+e.a,0));entryCount.textContent=entries.length.toLocaleString('bn-BD');dueTotal.textContent=money(dues.reduce((s,d)=>s+d.a,0));}
+function shareDue(i){let d=dues[i],url=location.href.split('#')[0]+'#pay-'+i;let msg=`${d.n}, আপনার বকেয়া ${money(d.a)}। পেমেন্ট অনুরোধ: ${url}`;if(navigator.share)navigator.share({title:'বাকি পরিশোধ',text:msg,url});else if(navigator.clipboard)navigator.clipboard.writeText(msg).then(()=>alert('শেয়ার টেক্সট কপি হয়েছে'));else alert(msg)}
+const categories=['বিদ্যুৎ','গ্যাস','পানি','ইন্টারনেট','মোবাইল রিচার্জ','টিভি/কেবল','শিক্ষা ফি','অন্যান্য'];billCategories.innerHTML=categories.map((x,i)=>`<button class="card" onclick="alert('${x} বিল পে চালু করতে বিলার API সংযোগ প্রয়োজন।')"><div style="font-size:24px">${['⚡','🔥','💧','🌐','📱','📺','🎓','🧾'][i]}</div><b>${x}</b></button>`).join('');
+voiceSetting.value=localStorage.getItem('voice_setting')||'on';render();
+</script>
+</body></html>

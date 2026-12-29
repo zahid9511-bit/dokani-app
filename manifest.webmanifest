@@ -1,6 +1,6 @@
 {
-  "name": "দোকানে অ্যাপ",
-  "short_name": "দোকানে",
+  "name": "দোকানি অ্যাপ",
+  "short_name": "দোকানি",
   "lang": "bn",
   "start_url": "./index.html",
   "display": "standalone",
